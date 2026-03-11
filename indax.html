@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraTracker | Glassmorphism Markets</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Base & Background */
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0f172a; /* Fallback */
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Abstract Background */
+        .bg-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #020617, #0f172a);
+        }
+
+        .shape {
+            position: absolute;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float 20s infinite alternate ease-in-out;
+            border-radius: 50%;
+        }
+
+        .shape-1 {
+            background: #4f46e5; /* Indigo */
+            width: 500px; height: 500px;
+            top: -10%; left: -10%;
+            animation-duration: 25s;
+        }
+
+        .shape-2 {
+            background: #db2777; /* Pink */
+            width: 400px; height: 400px;
+            bottom: -10%; right: -10%;
+            animation-duration: 22s;
+            animation-direction: alternate-reverse;
+        }
+
+        .shape-3 {
+            background: #0ea5e9; /* Sky blue */
+            width: 600px; height: 600px;
+            top: 40%; left: 40%;
+            animation-duration: 30s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 80px) scale(1.1); }
+            100% { transform: translate(-50px, -40px) scale(0.9); }
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border-radius: 1.5rem;
+            transition: transform 0.3s ease, background 0.3s ease, border 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-5px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Text Gradients & Colors */
+        .text-gradient {
+            background: linear-gradient(to right, #a5b4fc, #fbcfe8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .color-up { color: #4ade80; }
+        .color-down { color: #fb7185; }
+        .bg-up { background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.2); }
+        .bg-down { background: rgba(251, 113, 133, 0.1); border: 1px solid rgba(251, 113, 133, 0.2); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
+
+        /* Animation for price updates */
+        @keyframes flash-green { 0% { color: #fff; text-shadow: 0 0 20px #4ade80; } 100% { color: inherit; text-shadow: none; } }
+        @keyframes flash-red { 0% { color: #fff; text-shadow: 0 0 20px #fb7185; } 100% { color: inherit; text-shadow: none; } }
+        
+        .update-up { animation: flash-green 1s ease-out; }
+        .update-down { animation: flash-red 1s ease-out; }
+
+        /* Hide tabs smoothly */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .tab-content.active {
+            display: grid;
+            opacity: 1;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Background Animation -->
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass-nav fixed w-full top-0 z-50 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-3 cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                        <i class="ph ph-trend-up text-2xl text-white"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-wide text-gradient">AuraTracker</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10">
+                        <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                        <span class="text-sm font-medium text-gray-300">Market Live</span>
+                    </div>
+                    <div class="relative">
+                        <i class="ph ph-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="searchInput" placeholder="Search assets..." class="bg-white/5 border border-white/10 rounded-full py-2 pl-10 pr-4 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-white placeholder-gray-400 w-64 transition-all shadow-inner">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20 min-h-screen">
+        
+        <!-- Market Overview Row -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-12" id="market-indices">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Header & Tabs -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold mb-2">Market Overview</h1>
+                <p class="text-gray-400 text-sm md:text-base">Track your favorite Indian stocks and cryptocurrencies in real-time.</p>
+            </div>
+            
+            <div class="flex p-1 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md w-fit">
+                <button onclick="switchTab('india')" id="tab-india" class="px-6 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-500/20 text-indigo-300 shadow-sm border border-indigo-500/30">
+                    <div class="flex items-center gap-2">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/41/Flag_of_India.svg/20px-Flag_of_India.svg.png" alt="IN" class="rounded-sm opacity-80 h-3">
+                        Indian Stocks
+                    </div>
+                </button>
+                <button onclick="switchTab('crypto')" id="tab-crypto" class="px-6 py-2.5 rounded-xl text-sm font-medium text-gray-400 transition-all hover:text-white border border-transparent">
+                    <div class="flex items-center gap-2">
+                        <i class="ph-fill ph-currency-btc text-lg"></i>
+                        Crypto
+                    </div>
+                </button>
+            </div>
+            
+            <!-- Mobile Search (visible only on small screens) -->
+            <div class="md:hidden relative w-full mt-2">
+                <i class="ph ph-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                <input type="text" id="mobileSearchInput" placeholder="Search assets..." class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-white placeholder-gray-400 transition-all">
+            </div>
+        </div>
+
+        <!-- Data Grid: Indian Stocks -->
+        <div id="grid-india" class="tab-content active grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Data Grid: Crypto -->
+        <div id="grid-crypto" class="tab-content grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Populated by JS -->
+        </div>
+
+    </main>
+
+    <script>
+        // --- Utilities ---
+        const formatCurrency = (val, isCrypto = false) => {
+            if (isCrypto) {
+                return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: val < 1 ? 4 : 2 }).format(val);
+            }
+            return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(val);
+        };
+
+        const generateSparkline = (data, isPositive) => {
+            const min = Math.min(...data);
+            const max = Math.max(...data);
+            const width = 120;
+            const height = 40;
+            const padding = 4;
+            
+            const range = (max - min) || 1;
+            const points = data.map((val, i) => {
+                const x = (i / (data.length - 1)) * width;
+                const y = height - padding - ((val - min) / range) * (height - 2 * padding);
+                return `${x},${y}`;
+            }).join(' ');
+
+            const color = isPositive ? '#4ade80' : '#fb7185';
+            const gradientId = `grad-${Math.random().toString(36).substr(2, 9)}`;
+
+            return `
+                <svg width="100%" height="100%" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" class="overflow-visible">
+                    <defs>
+                        <linearGradient id="${gradientId}" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stop-color="${color}" stop-opacity="0.3"/>
+                            <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <polyline points="${points}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polygon points="0,${height} ${points} ${width},${height}" fill="url(#${gradientId})" opacity="0.5"/>
+                </svg>
+            `;
+        };
+
+        // --- Mock Data Generation ---
+        const generateHistory = (startPrice, volatility, length = 20) => {
+            let history = [];
+            let current = startPrice;
+            for(let i=0; i<length; i++) {
+                current += current * (Math.random() * volatility * 2 - volatility);
+                history.push(current);
+            }
+            return history;
+        };
+
+        // Initial Data Structure
+        const marketData = {
+            indices: [
+                { id: 'NIFTY', name: 'NIFTY 50', value: 22450.50, change: 0.85, history: generateHistory(22450.50, 0.002) },
+                { id: 'SENSEX', name: 'SENSEX', value: 73800.10, change: -0.20, history: generateHistory(73800.10, 0.002) },
+                { id: 'BTC-DOM', name: 'BTC Dominance', value: 52.4, change: 1.2, isPercent: true, history: generateHistory(52.4, 0.005) },
+                { id: 'TOTAL-MCAP', name: 'Crypto M.Cap', value: 2.45, change: 3.1, isTrillion: true, history: generateHistory(2.45, 0.01) }
+            ],
+            india: [
+                { id: 'RELIANCE', name: 'Reliance Industries', ticker: 'RELIANCE.NS', price: 2950.45, change: 1.25, icon: 'ph-buildings', history: generateHistory(2950.45, 0.005) },
+                { id: 'TCS', name: 'Tata Consultancy', ticker: 'TCS.NS', price: 4120.10, change: -0.55, icon: 'ph-laptop', history: generateHistory(4120.10, 0.005) },
+                { id: 'HDFCBANK', name: 'HDFC Bank', ticker: 'HDFCBANK.NS', price: 1450.00, change: 0.80, icon: 'ph-bank', history: generateHistory(1450.00, 0.005) },
+                { id: 'INFY', name: 'Infosys', ticker: 'INFY.NS', price: 1680.75, change: 2.10, icon: 'ph-code', history: generateHistory(1680.75, 0.006) },
+                { id: 'SBIN', name: 'State Bank of India', ticker: 'SBIN.NS', price: 760.30, change: -1.15, icon: 'ph-vault', history: generateHistory(760.30, 0.008) },
+                { id: 'BHARTIARTL', name: 'Bharti Airtel', ticker: 'BHARTIARTL.NS', price: 1220.40, change: 3.40, icon: 'ph-broadcast', history: generateHistory(1220.40, 0.01) },
+                { id: 'ITC', name: 'ITC Limited', ticker: 'ITC.NS', price: 435.20, change: 0.45, icon: 'ph-package', history: generateHistory(435.20, 0.004) },
+                { id: 'LARSEN', name: 'Larsen & Toubro', ticker: 'LT.NS', price: 3450.80, change: 1.80, icon: 'ph-crane', history: generateHistory(3450.80, 0.007) },
+                { id: 'BAJFINANCE', name: 'Bajaj Finance', ticker: 'BAJFINANCE.NS', price: 6890.15, change: -2.10, icon: 'ph-wallet', history: generateHistory(6890.15, 0.01) }
+            ],
+            crypto: [
+                { id: 'BTC', name: 'Bitcoin', ticker: 'BTC/USD', price: 68450.00, change: 2.50, icon: 'ph-currency-btc', isCrypto: true, history: generateHistory(68450.00, 0.01) },
+                { id: 'ETH', name: 'Ethereum', ticker: 'ETH/USD', price: 3850.20, change: 4.10, icon: 'ph-currency-eth', isCrypto: true, history: generateHistory(3850.20, 0.015) },
+                { id: 'SOL', name: 'Solana', ticker: 'SOL/USD', price: 145.60, change: -2.30, icon: 'ph-hexagon', isCrypto: true, history: generateHistory(145.60, 0.02) },
+                { id: 'BNB', name: 'Binance Coin', ticker: 'BNB/USD', price: 590.10, change: 0.50, icon: 'ph-coin-vertical', isCrypto: true, history: generateHistory(590.10, 0.012) },
+                { id: 'XRP', name: 'Ripple', ticker: 'XRP/USD', price: 0.6245, change: -1.10, icon: 'ph-waves', isCrypto: true, history: generateHistory(0.6245, 0.01) },
+                { id: 'DOGE', name: 'Dogecoin', ticker: 'DOGE/USD', price: 0.1650, change: 8.50, icon: 'ph-paw-print', isCrypto: true, history: generateHistory(0.1650, 0.03) },
+                { id: 'ADA', name: 'Cardano', ticker: 'ADA/USD', price: 0.4820, change: 1.20, icon: 'ph-circles-three', isCrypto: true, history: generateHistory(0.4820, 0.015) },
+                { id: 'AVAX', name: 'Avalanche', ticker: 'AVAX/USD', price: 38.90, change: -4.50, icon: 'ph-mountains', isCrypto: true, history: generateHistory(38.90, 0.025) },
+                { id: 'LINK', name: 'Chainlink', ticker: 'LINK/USD', price: 15.30, change: 3.20, icon: 'ph-link', isCrypto: true, history: generateHistory(15.30, 0.018) }
+            ]
+        };
+
+        // --- Render Functions ---
+
+        const renderIndices = () => {
+            const container = document.getElementById('market-indices');
+            container.innerHTML = marketData.indices.map(index => {
+                const isPositive = index.change >= 0;
+                const valueStr = index.isPercent ? `${index.value.toFixed(2)}%` : 
+                               index.isTrillion ? `$${index.value.toFixed(2)}T` : 
+                               index.value.toLocaleString();
+                
+                // Check if we need to animate (passed via temporary property during simulation)
+                const animationClass = index.flash === 'up' ? 'update-up' : (index.flash === 'down' ? 'update-down' : '');
+                
+                return `
+                    <div class="glass-panel p-4 flex flex-col justify-between searchable-item" data-search="${index.name.toLowerCase()}">
+                        <div class="text-xs text-gray-400 font-medium tracking-wider mb-1">${index.name}</div>
+                        <div class="flex items-end justify-between">
+                            <div class="text-xl font-bold tracking-tight price-val ${animationClass}">${valueStr}</div>
+                            <div class="flex items-center text-sm font-medium ${isPositive ? 'color-up' : 'color-down'}">
+                                <i class="${isPositive ? 'ph-trend-up' : 'ph-trend-down'} mr-1"></i>
+                                ${Math.abs(index.change).toFixed(2)}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        const renderGrid = (type) => {
+            const container = document.getElementById(`grid-${type}`);
+            const data = marketData[type];
+            
+            container.innerHTML = data.map(asset => {
+                const isPositive = asset.change >= 0;
+                const changeClass = isPositive ? 'color-up' : 'color-down';
+                const bgClass = isPositive ? 'bg-up' : 'bg-down';
+                const iconDir = isPositive ? 'ph-arrow-up-right' : 'ph-arrow-down-right';
+                
+                // Check if we need to animate 
+                const animationClass = asset.flash === 'up' ? 'update-up' : (asset.flash === 'down' ? 'update-down' : '');
+                
+                return `
+                    <div class="glass-panel p-6 flex flex-col searchable-item" id="card-${asset.id}" data-search="${asset.name.toLowerCase()} ${asset.ticker.toLowerCase()}">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shadow-inner">
+                                    <i class="ph ${asset.icon} text-2xl text-indigo-300"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-lg leading-tight">${asset.name}</h3>
+                                    <span class="text-xs text-gray-400 font-medium tracking-wider">${asset.ticker}</span>
+                                </div>
+                            </div>
+                            <div class="${bgClass} ${changeClass} px-2.5 py-1 rounded-lg flex items-center gap-1 text-sm font-bold shadow-sm transition-colors duration-300">
+                                <i class="ph ${iconDir}"></i>
+                                ${Math.abs(asset.change).toFixed(2)}%
+                            </div>
+                        </div>
+                        
+                        <div class="mt-auto pt-4 flex items-end justify-between border-t border-white/5">
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">Current Price</div>
+                                <div class="text-2xl font-bold font-mono tracking-tight price-val ${animationClass}">
+                                    ${formatCurrency(asset.price, asset.isCrypto)}
+                                </div>
+                            </div>
+                            <div class="w-24 h-12 sparkline-container">
+                                ${generateSparkline(asset.history, isPositive)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // --- Interaction Logic ---
+        const switchTab = (tab) => {
+            // Update Buttons
+            const btnIndia = document.getElementById('tab-india');
+            const btnCrypto = document.getElementById('tab-crypto');
+            
+            const activeClasses = ['bg-indigo-500/20', 'text-indigo-300', 'shadow-sm', 'border-indigo-500/30'];
+            const inactiveClasses = ['text-gray-400', 'hover:text-white', 'border-transparent'];
+
+            if(tab === 'india') {
+                btnIndia.classList.add(...activeClasses);
+                btnIndia.classList.remove(...inactiveClasses);
+                btnCrypto.classList.remove(...activeClasses);
+                btnCrypto.classList.add(...inactiveClasses);
+                
+                document.getElementById('grid-india').classList.add('active');
+                document.getElementById('grid-crypto').classList.remove('active');
+            } else {
+                btnCrypto.classList.add(...activeClasses);
+                btnCrypto.classList.remove(...inactiveClasses);
+                btnIndia.classList.remove(...activeClasses);
+                btnIndia.classList.add(...inactiveClasses);
+                
+                document.getElementById('grid-crypto').classList.add('active');
+                document.getElementById('grid-india').classList.remove('active');
+            }
+            
+            // Re-apply search filter if there is one active
+            triggerSearch();
+        };
+
+        // --- Search Functionality ---
+        const handleSearch = (e) => {
+            const term = e.target.value.toLowerCase();
+            // Sync both search bars
+            document.getElementById('searchInput').value = term;
+            document.getElementById('mobileSearchInput').value = term;
+            
+            document.querySelectorAll('.searchable-item').forEach(el => {
+                const searchableText = el.getAttribute('data-search');
+                if(searchableText && searchableText.includes(term)) {
+                    el.style.display = '';
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+        };
+
+        const triggerSearch = () => {
+            handleSearch({ target: { value: document.getElementById('searchInput').value }});
+        };
+
+        document.getElementById('searchInput').addEventListener('input', handleSearch);
+        document.getElementById('mobileSearchInput').addEventListener('input', handleSearch);
+
+        // --- Live Data Simulation ---
+        const simulateMarket = () => {
+            setInterval(() => {
+                // Determine which datasets to update
+                ['indices', 'india', 'crypto'].forEach(type => {
+                    let datasetUpdated = false;
+                    
+                    marketData[type].forEach(asset => {
+                        // Randomly decide to update this specific asset (60% chance per tick)
+                        if(Math.random() > 0.4) {
+                            const volatility = (asset.isCrypto || type === 'crypto') ? 0.003 : 0.001; 
+                            const percentChange = (Math.random() * volatility * 2) - volatility;
+                            
+                            // Handle both Index objects (value) and Stock/Crypto objects (price)
+                            const oldPrice = asset.value !== undefined ? asset.value : asset.price;
+                            const newPrice = oldPrice * (1 + percentChange);
+                            
+                            // Update object properties
+                            if(asset.value !== undefined) {
+                                asset.value = newPrice;
+                            } else {
+                                asset.price = newPrice;
+                            }
+                            
+                            // Update total change percentage slightly
+                            asset.change = asset.change + (percentChange * 100);
+                            
+                            // Update history for sparkline
+                            asset.history.shift();
+                            asset.history.push(newPrice);
+                            
+                            // Add a temporary flag to trigger the CSS animation on next render
+                            asset.flash = newPrice >= oldPrice ? 'up' : 'down';
+                            datasetUpdated = true;
+                            
+                            // Clear flash flag after animation duration
+                            setTimeout(() => { delete asset.flash; }, 1000);
+                        }
+                    });
+
+                    // Re-render only if something changed
+                    if(datasetUpdated) {
+                        if (type === 'indices') {
+                            renderIndices();
+                        } else {
+                            renderGrid(type);
+                        }
+                        // Ensure search filter remains intact after re-render
+                        triggerSearch();
+                    }
+                });
+            }, 2000); // Update every 2 seconds
+        };
+
+        // --- Initialization ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderIndices();
+            renderGrid('india');
+            renderGrid('crypto');
+            simulateMarket();
+        });
+
+    </script>
+</body>
+</html>
